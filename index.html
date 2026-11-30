@@ -231,6 +231,7 @@ html,body{overflow-x:clip}
 .hero-special b{color:var(--accent)}
 .hero-special a{font-weight:600;color:var(--accent);text-underline-offset:3px;display:inline-block;transition:transform var(--dur-fast) var(--ease-spring)}
 .hero-special a:hover{transform:translateX(4px)}
+.was{color:var(--muted,#8a8f98);font-size:.6em;font-weight:400;margin-right:.15em}
 @media (prefers-reduced-motion: reduce){.hero-special{animation:none}.hero-special a{transition:none}}
 .trust .sep{color:var(--accent);margin:0 4px}
 /* why it matters */
@@ -285,6 +286,11 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px;display:flex;fl
       <p><b>$100 off</b> any website package, plus <b>another $100 off</b> when you leave an honest review after it's done.</p>
       <a href="#plans">See plans →</a>
     </aside>
+    <aside class="hero-special" data-starts="2026-12-01T00:00:00-08:00" data-ends="2026-12-25T00:00:00-08:00" aria-label="Christmas 2026 Special">
+      <span class="label">Christmas Special · sign up by December 24</span>
+      <p>The New Business Starter Plan drops from $59 to <b>$39/month</b>. $0 down, and that's <b>$240 off</b> your first year.</p>
+      <a href="#plans">See plans →</a>
+    </aside>
   </div>
   <div class="hero-side">
   <figure class="portrait"><img src="images/terry.jpg" alt="Terry Dodson, web and app developer" width="800" height="988" fetchpriority="high" decoding="async"></figure>
@@ -334,6 +340,10 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px;display:flex;fl
     <b>Fall 2026 Special</b>
     <span>Through November 30: $100 off any website package, plus another $100 off when you leave an honest review after it's done. Refer someone who signs up and earn 20% of their first payment.</span>
   </div>
+  <div class="special" data-starts="2026-12-01T00:00:00-08:00" data-ends="2026-12-25T00:00:00-08:00">
+    <b>Christmas Special</b>
+    <span>Sign up by December 24: the New Business Starter Plan is $39/month instead of $59, with $0 down. That's $240 off your first year, and it stays $39/month after that.</span>
+  </div>
   <div class="plans">
     <article class="plan">
       <span class="label">Ramen Boy Special</span>
@@ -347,7 +357,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px;display:flex;fl
     </article>
     <article class="plan">
       <span class="label">New Business Starter Plan</span>
-      <p class="amt">$59<small>/mo</small></p>
+      <p class="amt"><span data-hide-from="2026-12-01T00:00:00-08:00" data-hide-until="2026-12-25T00:00:00-08:00">$59</span><span data-starts="2026-12-01T00:00:00-08:00" data-ends="2026-12-25T00:00:00-08:00"><s class="was">$59</s> $39</span><small>/mo</small></p>
       <p class="sub">$0 down · one or two pages</p>
       <ul>
         <li>Hosting and your own domain</li>
@@ -480,7 +490,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px;display:flex;fl
     <tbody>
       <tr class="group"><th colspan="2" scope="rowgroup"><span class="label">Monthly plans</span></th></tr>
       <tr><td>Ramen Boy Special<small>One professionally designed single-page website, built once and kept online for a flat monthly rate with no contract and no end date. Includes hosting and a free secure web address (yourname.onrender.com). A custom domain, like yourbusiness.com, is available as an add-on for its yearly registration cost. Content changes after launch are billed as Quick Updates. If a payment is missed, the page is taken offline until the account is current.</small></td><td>$5/mo</td></tr>
-      <tr><td>New business starter plan<small>$0 down. A website of one or two pages plus hosting, your domain and 30 minutes a month of updates and minor IT help (like email setup, Google listing changes or quick tech questions). 12-month minimum. After 12 months the site is yours, and the price drops to $39/month to keep it hosted with the same monthly updates, or you can move it anywhere you like.</small></td><td>$59/mo<small>then $39/mo</small></td></tr>
+      <tr><td>New business starter plan<small>$0 down. A website of one or two pages plus hosting, your domain and 30 minutes a month of updates and minor IT help (like email setup, Google listing changes or quick tech questions). 12-month minimum. After 12 months the site is yours, and the price drops to $39/month to keep it hosted with the same monthly updates, or you can move it anywhere you like.</small></td><td><span data-hide-from="2026-12-01T00:00:00-08:00" data-hide-until="2026-12-25T00:00:00-08:00">$59/mo</span><span data-starts="2026-12-01T00:00:00-08:00" data-ends="2026-12-25T00:00:00-08:00"><s class="was">$59</s> $39/mo<small>through Dec 24 sign-ups</small></span><small>then $39/mo</small></td></tr>
       <tr><td>Monthly care plan<small>Updates, backups and support, with a set number of hours each month</small></td><td>$100–$150/mo</td></tr>
     </tbody>
     <tbody>
@@ -655,10 +665,20 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px;display:flex;fl
   head.addEventListener('focusin', function () { head.classList.remove('is-hidden'); });
 })();
 
-// Hide the Fall 2026 Special automatically once it ends.
-document.querySelectorAll('[data-ends]').forEach(function (el) {
-  if (Date.now() >= Date.parse(el.getAttribute('data-ends'))) el.remove();
-});
+// Show specials only during their dates (data-starts / data-ends),
+// and hide regular prices while a special replaces them (data-hide-from / data-hide-until).
+(function () {
+  var now = Date.now();
+  document.querySelectorAll('[data-starts]').forEach(function (el) {
+    if (now < Date.parse(el.getAttribute('data-starts'))) el.remove();
+  });
+  document.querySelectorAll('[data-ends]').forEach(function (el) {
+    if (now >= Date.parse(el.getAttribute('data-ends'))) el.remove();
+  });
+  document.querySelectorAll('[data-hide-from]').forEach(function (el) {
+    if (now >= Date.parse(el.getAttribute('data-hide-from')) && now < Date.parse(el.getAttribute('data-hide-until'))) el.remove();
+  });
+})();
 document.getElementById('copy').addEventListener('click', function () {
   var text = document.getElementById('email').textContent;
   var out = document.getElementById('copied');
